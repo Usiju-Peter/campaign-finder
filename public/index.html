@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>campaignfinder</title>
 <meta name="description" content="Find the best Content Rewards campaigns for your conditions. Refreshed every 4 hours.">
+<link rel="canonical" href="https://campaignfinder.vercel.app/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -32,7 +33,7 @@
   :root {
     color-scheme: light;
     --bg: #f4f4f5; --surface: #ffffff; --raised: #f4f4f5; --hover: #f4f4f6; --line: #e7e7ea; --line-2: #d4d4d8; --field: #ffffff; --side: #fbfbfb;
-    --text: #09090b; --text-2: #52525b; --text-3: #8b8b94;
+    --text: #09090b; --text-2: #52525b; --text-3: #6a6a73;
     --ink: #09090b; --on-ink: #ffffff;
     --money: #15803d; --money-soft: #ecfdf3; --warn: #a16207; --warn-soft: #fef6e2;
     --t-clip: #2563eb; --t-ugc: #16a34a; --t-slide: #9333ea;
@@ -45,7 +46,7 @@
   :root[data-theme="dark"] {
     color-scheme: dark;
     --bg: #09090b; --surface: #111113; --raised: #18181b; --hover: #1a1a1e; --line: #222226; --line-2: #33333a; --field: #141417; --side: #0d0d0f;
-    --text: #fafafa; --text-2: #a1a1aa; --text-3: #71717a;
+    --text: #fafafa; --text-2: #a1a1aa; --text-3: #92929c;
     --ink: #fafafa; --on-ink: #09090b;
     --money: #4ade80; --money-soft: rgba(74, 222, 128, .1); --warn: #e5b45a; --warn-soft: rgba(229, 180, 90, .1);
     --t-clip: #60a5fa; --t-ugc: #4ade80; --t-slide: #c084fc;
@@ -212,6 +213,9 @@
   .muted { color: var(--text-3); }
   .empty { padding: 56px 16px !important; text-align: center !important; color: var(--text-2); white-space: normal !important; }
   .empty .btn { margin-top: 12px; }
+  /* reserve the table height until data arrives so the page does not jump */
+  .results.is-loading > .scroll { min-height: 1750px; } .results.is-loading #head { height: 43px; }
+  @media (max-width: 680px) { .results.is-loading > .scroll { min-height: 2250px; } }
   .loading td { height: 52px; } .loading td::after { content: ""; display: block; height: 9px; border-radius: 5px; background: var(--raised); }
 
   .pager { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 10px 12px; color: var(--text-2); font-size: 13px; }
@@ -423,7 +427,7 @@
       <div class="stat"><span>New this week</span><b id="s-new">—</b></div>
     </section>
 
-    <section class="card results" aria-label="Campaigns">
+    <section class="card results is-loading" aria-label="Campaigns">
       <div class="toolbar">
         <label class="search"><svg class="ico"><use href="#i-search"/></svg>
           <input id="q" type="search" placeholder="Search campaigns or brands" autocomplete="off" spellcheck="false" aria-label="Search campaigns or brands">
@@ -716,8 +720,8 @@
     ROWS = j.rows; const m = j.meta || {};
     const h = m.updated ? (Date.now() - Date.parse(m.updated)) / 36e5 : null;
     if (h != null) { $('fresh-t').textContent = `Updated ${h < 1 ? Math.max(1, Math.round(h * 60)) + ' min' : Math.round(h) + ' h'} ago`; if (h > 4.5) $('dot').style.background = 'var(--warn)'; }
-    build(); render();
-  }).catch(() => { $('range').textContent = 'The campaign data did not load. Check your connection and reload the page.'; $('rows').replaceChildren(); $('fresh-t').textContent = 'Not loaded'; });
+    build(); render(); document.querySelector('.results').classList.remove('is-loading');
+  }).catch(() => { $('range').textContent = 'The campaign data did not load. Check your connection and reload the page.'; $('rows').replaceChildren(); document.querySelector('.results').classList.remove('is-loading'); $('fresh-t').textContent = 'Not loaded'; });
 })();
 </script>
 </body>
